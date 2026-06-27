@@ -31,7 +31,7 @@
 
 / {
     model = "Foundation-v8A";
-    compatible = "arm,foundation-aarch64", "arm,vexpress";
+    compatible = "arm,foundation-aarch64", "arm,vexpress"; 
     interrupt-parent = <&gic>;
     #address-cells = <2>;
     #size-cells = <2>;
@@ -109,7 +109,7 @@
 
     chosen {
         bootargs = "earlycon console=ttyAMA0 root=/dev/mmcblk0p1 rootwait debug";
-        stdout-path = "/amba/uart@10009000";
+        stdout-path = "/soc/uart@10009000";
 
         #address-cells = <2>;
         #size-cells = <2>;

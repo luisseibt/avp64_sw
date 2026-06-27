@@ -1,0 +1,680 @@
+# 0 "arch/riscv/boot/dts/canaan/canaan_kd233.dts"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "arch/riscv/boot/dts/canaan/canaan_kd233.dts"
+
+
+
+
+
+
+/dts-v1/;
+
+# 1 "arch/riscv/boot/dts/canaan/k210.dtsi" 1
+
+
+
+
+
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/clock/k210-clk.h" 1
+# 7 "arch/riscv/boot/dts/canaan/k210.dtsi" 2
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/pinctrl/k210-fpioa.h" 1
+# 8 "arch/riscv/boot/dts/canaan/k210.dtsi" 2
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/reset/k210-rst.h" 1
+# 9 "arch/riscv/boot/dts/canaan/k210.dtsi" 2
+
+/ {
+
+
+
+
+ #address-cells = <1>;
+ #size-cells = <1>;
+ compatible = "canaan,kendryte-k210";
+
+
+
+
+
+
+
+ cpus {
+  #address-cells = <1>;
+  #size-cells = <0>;
+  timebase-frequency = <7800000>;
+  cpu0: cpu@0 {
+   device_type = "cpu";
+   compatible = "canaan,k210", "riscv";
+   reg = <0>;
+   riscv,isa = "rv64imafdc";
+   mmu-type = "riscv,none";
+   i-cache-block-size = <64>;
+   i-cache-size = <0x8000>;
+   d-cache-block-size = <64>;
+   d-cache-size = <0x8000>;
+   cpu0_intc: interrupt-controller {
+    #interrupt-cells = <1>;
+    interrupt-controller;
+    compatible = "riscv,cpu-intc";
+   };
+  };
+  cpu1: cpu@1 {
+   device_type = "cpu";
+   compatible = "canaan,k210", "riscv";
+   reg = <1>;
+   riscv,isa = "rv64imafdc";
+   mmu-type = "riscv,none";
+   i-cache-block-size = <64>;
+   i-cache-size = <0x8000>;
+   d-cache-block-size = <64>;
+   d-cache-size = <0x8000>;
+   cpu1_intc: interrupt-controller {
+    #interrupt-cells = <1>;
+    interrupt-controller;
+    compatible = "riscv,cpu-intc";
+   };
+  };
+
+  cpu-map {
+   cluster0 {
+    core0 {
+     cpu = <&cpu0>;
+    };
+
+    core1 {
+     cpu = <&cpu1>;
+    };
+   };
+  };
+ };
+
+ sram: memory@80000000 {
+  device_type = "memory";
+  reg = <0x80000000 0x400000>,
+        <0x80400000 0x200000>,
+        <0x80600000 0x200000>;
+ };
+
+ sram_controller: memory-controller {
+  compatible = "canaan,k210-sram";
+  clocks = <&sysclk 1>,
+    <&sysclk 2>,
+    <&sysclk 3>;
+  clock-names = "sram0", "sram1", "aisram";
+ };
+
+ clocks {
+  in0: oscillator {
+   compatible = "fixed-clock";
+   #clock-cells = <0>;
+   clock-frequency = <26000000>;
+  };
+ };
+
+ soc {
+  #address-cells = <1>;
+  #size-cells = <1>;
+  compatible = "simple-bus";
+  ranges;
+  interrupt-parent = <&plic0>;
+
+  rom0: nvmem@1000 {
+   reg = <0x1000 0x1000>;
+   read-only;
+  };
+
+  clint0: timer@2000000 {
+   compatible = "canaan,k210-clint", "sifive,clint0";
+   reg = <0x2000000 0xC000>;
+   interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>,
+           <&cpu1_intc 3>, <&cpu1_intc 7>;
+  };
+
+  plic0: interrupt-controller@c000000 {
+   #interrupt-cells = <1>;
+   #address-cells = <0>;
+   compatible = "canaan,k210-plic", "sifive,plic-1.0.0";
+   reg = <0xC000000 0x4000000>;
+   interrupt-controller;
+   interrupts-extended = <&cpu0_intc 11>, <&cpu0_intc 9>,
+           <&cpu1_intc 11>, <&cpu1_intc 9>;
+   riscv,ndev = <65>;
+  };
+
+  uarths0: serial@38000000 {
+   compatible = "canaan,k210-uarths", "sifive,uart0";
+   reg = <0x38000000 0x1000>;
+   interrupts = <33>;
+   clocks = <&sysclk 0>;
+   status = "disabled";
+  };
+
+  gpio0: gpio-controller@38001000 {
+   #interrupt-cells = <2>;
+   #gpio-cells = <2>;
+   compatible = "canaan,k210-gpiohs", "sifive,gpio0";
+   reg = <0x38001000 0x1000>;
+   interrupt-controller;
+   interrupts = <34>, <35>, <36>, <37>, <38>, <39>, <40>,
+         <41>, <42>, <43>, <44>, <45>, <46>, <47>,
+         <48>, <49>, <50>, <51>, <52>, <53>, <54>,
+         <55>, <56>, <57>, <58>, <59>, <60>, <61>,
+         <62>, <63>, <64>, <65>;
+   gpio-controller;
+   ngpios = <32>;
+   status = "disabled";
+  };
+
+  dmac0: dma-controller@50000000 {
+   compatible = "snps,axi-dma-1.01a";
+   reg = <0x50000000 0x1000>;
+   interrupts = <27>, <28>, <29>, <30>, <31>, <32>;
+   #dma-cells = <1>;
+   clocks = <&sysclk 4>, <&sysclk 4>;
+   clock-names = "core-clk", "cfgr-clk";
+   resets = <&sysrst 1>;
+   dma-channels = <6>;
+   snps,dma-masters = <2>;
+   snps,priority = <0 1 2 3 4 5>;
+   snps,data-width = <5>;
+   snps,block-size = <0x200000 0x200000 0x200000
+        0x200000 0x200000 0x200000>;
+   snps,axi-max-burst-len = <256>;
+  };
+
+  apb0: bus@50200000 {
+   #address-cells = <1>;
+   #size-cells = <1>;
+   compatible = "simple-pm-bus";
+   ranges = <0x50200000 0x50200000 0x200000>;
+   clocks = <&sysclk 8>;
+
+   gpio1: gpio@50200000 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    compatible = "snps,dw-apb-gpio";
+    reg = <0x50200000 0x80>;
+    clocks = <&sysclk 8>,
+      <&sysclk 29>;
+    clock-names = "bus", "db";
+    resets = <&sysrst 5>;
+    status = "disabled";
+
+    gpio1_0: gpio-port@0 {
+     #gpio-cells = <2>;
+     #interrupt-cells = <2>;
+     compatible = "snps,dw-apb-gpio-port";
+     reg = <0>;
+     interrupt-controller;
+     interrupts = <23>;
+     gpio-controller;
+     ngpios = <8>;
+    };
+   };
+
+   uart1: serial@50210000 {
+    compatible = "snps,dw-apb-uart";
+    reg = <0x50210000 0x100>;
+    interrupts = <11>;
+    clocks = <&sysclk 30>,
+      <&sysclk 8>;
+    clock-names = "baudclk", "apb_pclk";
+    resets = <&sysrst 16>;
+    reg-io-width = <4>;
+    reg-shift = <2>;
+    dcd-override;
+    dsr-override;
+    cts-override;
+    ri-override;
+    status = "disabled";
+   };
+
+   uart2: serial@50220000 {
+    compatible = "snps,dw-apb-uart";
+    reg = <0x50220000 0x100>;
+    interrupts = <12>;
+    clocks = <&sysclk 31>,
+      <&sysclk 8>;
+    clock-names = "baudclk", "apb_pclk";
+    resets = <&sysrst 17>;
+    reg-io-width = <4>;
+    reg-shift = <2>;
+    dcd-override;
+    dsr-override;
+    cts-override;
+    ri-override;
+    status = "disabled";
+   };
+
+   uart3: serial@50230000 {
+    compatible = "snps,dw-apb-uart";
+    reg = <0x50230000 0x100>;
+    interrupts = <13>;
+    clocks = <&sysclk 32>,
+      <&sysclk 8>;
+    clock-names = "baudclk", "apb_pclk";
+    resets = <&sysrst 18>;
+    reg-io-width = <4>;
+    reg-shift = <2>;
+    dcd-override;
+    dsr-override;
+    cts-override;
+    ri-override;
+    status = "disabled";
+   };
+
+   spi2: spi@50240000 {
+    compatible = "canaan,k210-spi";
+    spi-slave;
+    reg = <0x50240000 0x100>;
+    #address-cells = <0>;
+    #size-cells = <0>;
+    interrupts = <3>;
+    clocks = <&sysclk 21>,
+      <&sysclk 8>;
+    clock-names = "ssi_clk", "pclk";
+    resets = <&sysrst 8>;
+    status = "disabled";
+   };
+
+   i2s0: i2s@50250000 {
+    compatible = "canaan,k210-i2s", "snps,designware-i2s";
+    reg = <0x50250000 0x200>;
+    interrupts = <5>;
+    clocks = <&sysclk 11>;
+    clock-names = "i2sclk";
+    resets = <&sysrst 10>;
+    status = "disabled";
+   };
+
+   i2s1: i2s@50260000 {
+    compatible = "canaan,k210-i2s", "snps,designware-i2s";
+    reg = <0x50260000 0x200>;
+    interrupts = <6>;
+    clocks = <&sysclk 12>;
+    clock-names = "i2sclk";
+    resets = <&sysrst 11>;
+    status = "disabled";
+   };
+
+   i2s2: i2s@50270000 {
+    compatible = "canaan,k210-i2s", "snps,designware-i2s";
+    reg = <0x50270000 0x200>;
+    interrupts = <7>;
+    clocks = <&sysclk 13>;
+    clock-names = "i2sclk";
+    resets = <&sysrst 12>;
+    status = "disabled";
+   };
+
+   i2c0: i2c@50280000 {
+    compatible = "snps,designware-i2c";
+    reg = <0x50280000 0x100>;
+    interrupts = <8>;
+    clocks = <&sysclk 22>,
+      <&sysclk 8>;
+    clock-names = "ref", "pclk";
+    resets = <&sysrst 13>;
+    status = "disabled";
+   };
+
+   i2c1: i2c@50290000 {
+    compatible = "snps,designware-i2c";
+    reg = <0x50290000 0x100>;
+    interrupts = <9>;
+    clocks = <&sysclk 23>,
+      <&sysclk 8>;
+    clock-names = "ref", "pclk";
+    resets = <&sysrst 14>;
+    status = "disabled";
+   };
+
+   i2c2: i2c@502a0000 {
+    compatible = "snps,designware-i2c";
+    reg = <0x502A0000 0x100>;
+    interrupts = <10>;
+    clocks = <&sysclk 24>,
+      <&sysclk 8>;
+    clock-names = "ref", "pclk";
+    resets = <&sysrst 15>;
+    status = "disabled";
+   };
+
+   fpioa: pinmux@502b0000 {
+    compatible = "canaan,k210-fpioa";
+    reg = <0x502B0000 0x100>;
+    clocks = <&sysclk 33>,
+      <&sysclk 8>;
+    clock-names = "ref", "pclk";
+    resets = <&sysrst 20>;
+    canaan,k210-sysctl-power = <&sysctl 108>;
+   };
+
+   timer0: timer@502d0000 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502D0000 0x14>;
+    interrupts = <14>;
+    clocks = <&sysclk 26>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 21>;
+   };
+
+   timer1: timer@502d0014 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502D0014 0x14>;
+    interrupts = <15>;
+    clocks = <&sysclk 26>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 21>;
+   };
+
+   timer2: timer@502e0000 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502E0000 0x14>;
+    interrupts = <16>;
+    clocks = <&sysclk 27>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 22>;
+   };
+
+   timer3: timer@502e0014 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502E0014 0x114>;
+    interrupts = <17>;
+    clocks = <&sysclk 27>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 22>;
+   };
+
+   timer4: timer@502f0000 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502F0000 0x14>;
+    interrupts = <18>;
+    clocks = <&sysclk 28>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 23>;
+   };
+
+   timer5: timer@502f0014 {
+    compatible = "snps,dw-apb-timer";
+    reg = <0x502F0014 0x14>;
+    interrupts = <19>;
+    clocks = <&sysclk 28>,
+      <&sysclk 8>;
+    clock-names = "timer", "pclk";
+    resets = <&sysrst 23>;
+   };
+  };
+
+  apb1: bus@50400000 {
+   #address-cells = <1>;
+   #size-cells = <1>;
+   compatible = "simple-pm-bus";
+   ranges = <0x50400000 0x50400000 0x40100>;
+   clocks = <&sysclk 9>;
+
+   wdt0: watchdog@50400000 {
+    compatible = "snps,dw-wdt";
+    reg = <0x50400000 0x100>;
+    interrupts = <21>;
+    clocks = <&sysclk 17>,
+      <&sysclk 9>;
+    clock-names = "tclk", "pclk";
+    resets = <&sysrst 24>;
+   };
+
+   wdt1: watchdog@50410000 {
+    compatible = "snps,dw-wdt";
+    reg = <0x50410000 0x100>;
+    interrupts = <22>;
+    clocks = <&sysclk 18>,
+      <&sysclk 9>;
+    clock-names = "tclk", "pclk";
+    resets = <&sysrst 25>;
+   };
+
+   sysctl: syscon@50440000 {
+    compatible = "canaan,k210-sysctl",
+          "syscon", "simple-mfd";
+    reg = <0x50440000 0x100>;
+    clocks = <&sysclk 9>;
+    clock-names = "pclk";
+
+    sysclk: clock-controller {
+     #clock-cells = <1>;
+     compatible = "canaan,k210-clk";
+     clocks = <&in0>;
+    };
+
+    sysrst: reset-controller {
+     compatible = "canaan,k210-rst";
+     #reset-cells = <1>;
+    };
+
+    reboot: syscon-reboot {
+     compatible = "syscon-reboot";
+     regmap = <&sysctl>;
+     offset = <48>;
+     mask = <1>;
+     value = <1>;
+    };
+   };
+  };
+
+  apb2: bus@52000000 {
+   #address-cells = <1>;
+   #size-cells = <1>;
+   compatible = "simple-pm-bus";
+   ranges = <0x52000000 0x52000000 0x2000200>;
+   clocks = <&sysclk 10>;
+
+   spi0: spi@52000000 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    compatible = "canaan,k210-spi";
+    reg = <0x52000000 0x100>;
+    interrupts = <1>;
+    clocks = <&sysclk 19>,
+      <&sysclk 10>;
+    clock-names = "ssi_clk", "pclk";
+    resets = <&sysrst 6>;
+    reset-names = "spi";
+    num-cs = <4>;
+    reg-io-width = <4>;
+    status = "disabled";
+   };
+
+   spi1: spi@53000000 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    compatible = "canaan,k210-spi";
+    reg = <0x53000000 0x100>;
+    interrupts = <2>;
+    clocks = <&sysclk 20>,
+      <&sysclk 10>;
+    clock-names = "ssi_clk", "pclk";
+    resets = <&sysrst 7>;
+    reset-names = "spi";
+    num-cs = <4>;
+    reg-io-width = <4>;
+    status = "disabled";
+   };
+
+   spi3: spi@54000000 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    compatible = "snps,dwc-ssi-1.01a";
+    reg = <0x54000000 0x200>;
+    interrupts = <4>;
+    clocks = <&sysclk 25>,
+      <&sysclk 10>;
+    clock-names = "ssi_clk", "pclk";
+    resets = <&sysrst 9>;
+    reset-names = "spi";
+
+    num-cs = <4>;
+    reg-io-width = <4>;
+    status = "disabled";
+   };
+  };
+ };
+};
+# 10 "arch/riscv/boot/dts/canaan/canaan_kd233.dts" 2
+
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/gpio/gpio.h" 1
+# 12 "arch/riscv/boot/dts/canaan/canaan_kd233.dts" 2
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/input/input.h" 1
+# 13 "./scripts/dtc/include-prefixes/dt-bindings/input/input.h"
+# 1 "./scripts/dtc/include-prefixes/dt-bindings/input/linux-event-codes.h" 1
+# 14 "./scripts/dtc/include-prefixes/dt-bindings/input/input.h" 2
+# 13 "arch/riscv/boot/dts/canaan/canaan_kd233.dts" 2
+
+/ {
+ model = "Kendryte KD233";
+ compatible = "canaan,kendryte-kd233", "canaan,kendryte-k210";
+
+ aliases {
+  serial0 = &uarths0;
+ };
+
+ chosen {
+  bootargs = "earlycon console=ttySIF0";
+  stdout-path = "serial0:115200n8";
+ };
+
+ gpio-leds {
+  compatible = "gpio-leds";
+
+  led0 {
+   gpios = <&gpio0 8 1>;
+  };
+
+  led1 {
+   gpios = <&gpio0 9 1>;
+  };
+ };
+
+ gpio-keys {
+  compatible = "gpio-keys";
+
+  key {
+   label = "KEY0";
+   linux,code = <0x100>;
+   gpios = <&gpio0 10 1>;
+  };
+ };
+};
+
+&fpioa {
+ pinctrl-0 = <&jtag_pinctrl>;
+ pinctrl-names = "default";
+
+ jtag_pinctrl: jtag-pinmux {
+  pinmux = <(((0) << 16) | (0))>,
+    <(((1) << 16) | (1))>,
+    <(((2) << 16) | (2))>,
+    <(((3) << 16) | (3))>;
+ };
+
+ uarths_pinctrl: uarths-pinmux {
+  pinmux = <(((4) << 16) | (18))>,
+    <(((5) << 16) | (19))>;
+ };
+
+ spi0_pinctrl: spi0-pinmux {
+  pinmux = <(((6) << 16) | (44))>,
+    <(((7) << 16) | (17))>,
+    <(((8) << 16) | (45))>;
+ };
+
+ dvp_pinctrl: dvp-pinmux {
+  pinmux = <(((9) << 16) | (146))>,
+    <(((10) << 16) | (147))>,
+    <(((11) << 16) | (133))>,
+    <(((12) << 16) | (135))>,
+    <(((13) << 16) | (134))>,
+    <(((14) << 16) | (132))>,
+    <(((15) << 16) | (137))>,
+    <(((17) << 16) | (136))>;
+ };
+
+ gpiohs_pinctrl: gpiohs-pinmux {
+  pinmux = <(((16) << 16) | (24))>,
+    <(((20) << 16) | (28))>,
+    <(((21) << 16) | (29))>,
+    <(((22) << 16) | (30))>,
+    <(((23) << 16) | (31))>,
+    <(((24) << 16) | (32))>,
+    <(((25) << 16) | (33))>,
+    <(((26) << 16) | (34))>;
+ };
+
+ spi1_pinctrl: spi1-pinmux {
+  pinmux = <(((29) << 16) | (83))>,
+    <(((30) << 16) | (70))>,
+    <(((31) << 16) | (71))>,
+    <(((32) << 16) | (40))>;
+ };
+
+ i2s0_pinctrl: i2s0-pinmux {
+  pinmux = <(((33) << 16) | (90))>,
+    <(((34) << 16) | (89))>,
+    <(((35) << 16) | (88))>;
+ };
+};
+
+&uarths0 {
+ pinctrl-0 = <&uarths_pinctrl>;
+ pinctrl-names = "default";
+ status = "okay";
+};
+
+&gpio0 {
+ pinctrl-0 = <&gpiohs_pinctrl>;
+ pinctrl-names = "default";
+ status = "okay";
+};
+
+&i2s0 {
+ #sound-dai-cells = <1>;
+ pinctrl-0 = <&i2s0_pinctrl>;
+ pinctrl-names = "default";
+ status = "okay";
+};
+
+&spi0 {
+ pinctrl-0 = <&spi0_pinctrl>;
+ pinctrl-names = "default";
+ num-cs = <1>;
+ cs-gpios = <&gpio0 20 0>;
+ status = "okay";
+
+ panel@0 {
+  compatible = "canaan,kd233-tft", "ilitek,ili9341";
+  reg = <0>;
+  dc-gpios = <&gpio0 21 0>;
+  spi-max-frequency = <10000000>;
+  status = "disabled";
+ };
+};
+
+&spi1 {
+ pinctrl-0 = <&spi1_pinctrl>;
+ pinctrl-names = "default";
+ num-cs = <1>;
+ cs-gpios = <&gpio0 16 1>;
+ status = "okay";
+
+ mmc@0 {
+  compatible = "mmc-spi-slot";
+  reg = <0>;
+  voltage-ranges = <3300 3300>;
+  spi-max-frequency = <25000000>;
+  broken-cd;
+ };
+};

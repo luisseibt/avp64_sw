@@ -55,9 +55,9 @@ for vp_variant in "" "_minimal"; do
 done
 
 
-# copy image
+# copy image (RISC-V Kernel tarnen als buildroot.bin)
 cp /app/build/buildroot/output/linux/images/vmlinux ${SW_DIR}/buildroot.elf
-/app/build/buildroot/output/linux/host/bin/aarch64-buildroot-linux-gnu-objcopy -O binary ${SW_DIR}/buildroot.elf ${SW_DIR}/buildroot.bin
+cp /app/build/buildroot/output/linux/build/linux-*/arch/riscv/boot/Image ${SW_DIR}/buildroot.bin
 
 # generate sd card image
 rm -rf "${GENIMAGE_TMP}"
@@ -71,8 +71,8 @@ genimage \
 # compile device trees
 make -C /app/files/dt O=${SW_DIR} NVDLA=$NVDLA
 
-# compile bootcode
-make -C /app/bootcode/el3 O=${SW_DIR}
+# copy bootcode (OpenSBI tarnen als boot.bin)
+find /app/build/buildroot/output/linux/build/ -name "fw_jump.bin" -exec cp {} ${SW_DIR}/boot.bin \;
 
 # p9fs folder
 if [[ ${CONFIG}  == "p9fs" ]]; then

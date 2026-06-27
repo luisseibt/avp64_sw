@@ -1,0 +1,85 @@
+/dts-v1/;
+
+/ {
+    model = "Pydrofoil-RISCV-VP";
+    compatible = "riscv-virtio";
+    #address-cells = <2>;
+    #size-cells = <2>;
+
+    aliases {
+        serial0 = &uart0;
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <10000000>;
+        
+        cpu0: cpu@0 {
+            device_type = "cpu";
+            compatible = "riscv";
+            reg = <0>;
+            riscv,isa = "rv64imafdc";
+            mmu-type = "riscv,sv39";
+            
+            cpu0_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+
+    chosen {
+        bootargs = "earlycon console=ttyS0,115200 debug";
+        stdout-path = "/soc/serial@10009000";
+    };
+
+    // RAM Adresse aus system.h: 0x80000000, 256MB
+    memory@80000000 {
+        device_type= "memory";
+        reg = <0x0 0x80000000 0x0 0x10000000>;
+    };
+
+    soc {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        compatible = "simple-bus";
+        ranges;
+        interrupt-parent = <&plic0>;
+
+        // CLINT: Standardadresse 0x15000000
+        clint0: timer@15000000 {
+            compatible = "sifive,clint0", "riscv,clint0";
+            reg = <0x0 0x15000000 0x0 0x10000>;
+            interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
+        };
+
+        // PLIC: Adresse aus system.h 0x1000a000
+        plic0: interrupt-controller@1000a000 {
+            #interrupt-cells = <1>;
+            #address-cells = <0>;
+            compatible = "sifive,plic-1.0.0", "riscv,plic0";
+            reg = <0x0 0x1000a000 0x0 0x4000000>;
+            interrupt-controller;
+            interrupts-extended = <&cpu0_intc 11>, <&cpu0_intc 9>;
+            riscv,ndev = <53>;
+        };
+        
+        // UART0: Adresse aus system.h 0x10009000, IRQ 5
+        uart0: serial@10009000 {
+            compatible = "ns16550a";
+            reg = <0x0 0x10009000 0x0 0x100>;
+            interrupt-parent = <&plic0>;
+            interrupts = <5>;
+            clocks = <&v2m_clk24mhz>;
+            status = "okay";
+        };
+    };
+
+    v2m_clk24mhz: clk24mhz {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <24000000>;
+    };
+};

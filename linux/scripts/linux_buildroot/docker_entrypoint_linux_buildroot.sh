@@ -23,12 +23,12 @@ export CURRENT_BUILD_VERSION=$2
 export BR2_DEFCONFIG=/app/files/avp64-buildroot-defconfig
 
 if [ "$1" == "build" ]; then
-	echo "Building AVP64 Linux buildroot"
+	echo "Building RISC-V Linux buildroot"
 	# Run buildroot for linux
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ defconfig
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ all
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ sdk
-	cp /app/build/buildroot/output/linux/images/aarch64-buildroot-linux-gnu_sdk-buildroot.tar.gz /app/images/
+	cp /app/build/buildroot/output/linux/images/riscv64-buildroot-linux-gnu_sdk-buildroot.tar.gz /app/images/
 elif [ "$1" == "clean" ]; then
 	echo "Cleaning AVP64 Linux buildroot"
 	# Clean buildroot for linux
