@@ -31,7 +31,7 @@
     };
 
     chosen {
-        bootargs = "earlycon console=ttyS0,115200 debug keep_bootcon";
+        bootargs = "earlycon console=ttyS0,115200 root=/dev/mmcblk0p1 debug keep_bootcon";
         stdout-path = "/soc/serial@10009000";
     };
 
@@ -72,6 +72,14 @@
             reg = <0x0 0x10009000 0x0 0x100>;
             interrupt-parent = <&plic0>;
             interrupts = <5>;
+            clocks = <&v2m_clk24mhz>;
+            status = "okay";
+        };
+        sdhci: mmc@15020000 {
+            compatible = "fujitsu,mb86s70-sdhci-3.0";
+            reg = <0x0 0x15020000 0x0 0x1000>;
+            interrupt-parent = <&plic0>;
+            interrupts = <6>;
             clocks = <&v2m_clk24mhz>;
             status = "okay";
         };
