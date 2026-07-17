@@ -6,14 +6,14 @@ O ?= .
 OUTDIR = $(O)
 
 # Unser finale Datei, die wir bauen wollen
-DTB := $(OUTDIR)/vcmlpydrofoil_minimal2.dtb
+DTB := $(OUTDIR)/vcmlpydrofoil_minimal.dtb
 
 all: $(DTB)
 
 $(OUTDIR):
 	mkdir -p $@
 
-$(OUTDIR)/vcmlpydrofoil_minimal2.dtb: vcmlpydrofoil_minimal2.dts | $(OUTDIR)
+$(OUTDIR)/vcmlpydrofoil_minimal.dtb: vcmlpydrofoil_minimal.dts | $(OUTDIR)
 	$(DTC) -I dts -O dtb -o $@ $<
 
 clean:

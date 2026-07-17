@@ -17,7 +17,7 @@
 #                                                                            #
 ##############################################################################
 
-# Pass "clean" or "build" to this script to build/clean AVP64 Linux buildroot
+# Pass "clean" or "build" to this script to build/clean pydro Linux buildroot
 
 set -euo pipefail
 
@@ -57,4 +57,4 @@ $CONTAINER_PROGRAM run \
 	-v "$FILES_DIR/overlay_$2":/app/overlay:ro,Z \
 	-v "$PNG_TO_FB_DIR":/app/png_to_fb:ro,Z \
 	-v "$DIR/docker_entrypoint_linux_buildroot.sh":/app/docker_entrypoint.sh:ro,Z \
-	avp64_linux_buildroot "$1" "$2"
+	pydro_linux_buildroot "$1" "$2"

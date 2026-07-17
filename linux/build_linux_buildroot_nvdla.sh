@@ -34,5 +34,5 @@ DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
 source "$DIR/../common/setup.sh"
 
 # Build Linux buildroot
-$CONTAINER_PROGRAM build  --tag avp64_linux_buildroot "$DIR/scripts/linux_buildroot"
+$CONTAINER_PROGRAM build  --tag pydro_linux_buildroot "$DIR/scripts/linux_buildroot"
 "$DIR/scripts/linux_buildroot/docker_run_linux_buildroot.sh" build nvdla

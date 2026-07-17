@@ -20,7 +20,7 @@
 set -euo pipefail
 
 export CURRENT_BUILD_VERSION=$2
-export BR2_DEFCONFIG=/app/files/avp64-buildroot-defconfig
+export BR2_DEFCONFIG=/app/files/pydro-buildroot-defconfig
 
 if [ "$1" == "build" ]; then
 	echo "Building RISC-V Linux buildroot"
@@ -30,7 +30,7 @@ if [ "$1" == "build" ]; then
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ sdk
 	cp /app/build/buildroot/output/linux/images/riscv64-buildroot-linux-gnu_sdk-buildroot.tar.gz /app/images/
 elif [ "$1" == "clean" ]; then
-	echo "Cleaning AVP64 Linux buildroot"
+	echo "Cleaning pydro Linux buildroot"
 	# Clean buildroot for linux
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ clean
 elif [ "$1" == "menuconfig" ]; then
@@ -41,7 +41,7 @@ elif [ "$1" == "linux-menuconfig" ]; then
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ defconfig
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ linux-menuconfig
 	make O=/app/build/buildroot/output/linux -C /app/buildroot/ linux-savedefconfig
-	cp /app/build/buildroot/output/linux/build/linux-*/defconfig /app/files/avp64-linux-defconfig
+	cp /app/build/buildroot/output/linux/build/linux-*/defconfig /app/files/pydro-linux-defconfig
 else
 	echo "Unsupported argument"
 fi
