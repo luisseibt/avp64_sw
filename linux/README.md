@@ -8,6 +8,10 @@ Buildroot is a tool that automates the process of building Linux for embedded sy
 **user:** root  
 **password:** root
 
+## vcml-pydrofoil compatible config 
+the config file that the VP expects can be found in ../linux.cfg
+
+
 ## Build
 
 1. You can find the following build scripts:
@@ -39,22 +43,6 @@ Buildroot is a tool that automates the process of building Linux for embedded sy
    For more details see docker [documentation](https://docs.docker.com/).
 
 1. The output files can be found at `BUILD/buildroot/output/images`.
-    This folder will contain (at least):
-
-    * Different Device Tree Blobs (.dtb files) with a binary representation of the hardware description.
-      You can convert them into a human-readable text format using the device-tree compiler `dtc`.
-      On Ubuntu, `dtc` can be installed using:
-
-      ```bash
-      sudo apt-get install device-tree-compiler
-      ```
-
-      To convert a binary device-tree blob (.dtb file) into a device-tree source file (.dts file), run:
-
-      ```bash
-      dtc -I dtb -O dts -o <name you choose>.dts <path to the .dtb>
-      ```
-
 
     * boot.elf:
       An ELF-format version of the bootloader
@@ -66,9 +54,6 @@ Buildroot is a tool that automates the process of building Linux for embedded sy
       The binary version of the buildroot.elf image.
       It contains a raw image that can directly be put into the RAM of the VP.
       In contrast to the ELF version, it does not contain the ELF header, debugging symbols, and other information.
-
-    * linux.cfg:
-      The VP configuration file for riscv
 
     * sdcard.img:
       It contains one partition that holds the root filesystem (with /bin, /etc, and /usr, ...).
