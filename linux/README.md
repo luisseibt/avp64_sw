@@ -81,7 +81,6 @@ In this Linux kernel image, we skip simulating a full bootloader.
 Instead, we place the Linux image and the compiled device tree directly into RAM by defining the corresponding property in the VP configuration.
 
 The boot code, which is loaded at the beginning of RAM, is the compiled version of linux_bootcode.
-Its main responsibilities are:
 
 ## Debugging
 
