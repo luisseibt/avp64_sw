@@ -36,11 +36,13 @@ the config file that the VP expects can be found in ../linux.cfg
 1. Execute the build script:
 
     ```bash
-    <source-dir>/linux/build_linux_buildroot.sh
+    sudo <source-dir>/linux/build_linux_buildroot.sh
     ```
 
-   Note: If you are using docker and you are not a member of the group `docker`, the scripts have to be run as `root`.
+   Note: If you are using docker and you are a member of the group `docker`, the scripts dont have to be run as `root` (in theory).
+   However this is not really working yet
    For more details see docker [documentation](https://docs.docker.com/).
+   
 
 1. The output files can be found at `BUILD/buildroot/output/images`.
 

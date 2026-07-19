@@ -8,8 +8,6 @@ For detailed instructions on the RISC-V Linux build process, please refer to the
 ## Prerequisites
 To build Linux for RISC-V, you will need to set up the following:
 A container engine: You must have a working installation of either [Docker] or [Podman].
-Repository submodules: Ensure all dependencies are properly initialized by running the following command from the root of the repository:
-git submodule update --init --recursive
 
 ## License
 This project is licensed under the Apache 2.0 License - see the LICENSE file for details.
